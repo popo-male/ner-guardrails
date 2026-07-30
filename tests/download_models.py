@@ -20,13 +20,13 @@ import argparse
 import os
 import sys
 from pathlib import Path
+
 from huggingface_hub import snapshot_download
 
-# Try to import settings from local config.py for config-driven defaults
-try:
-    from config import settings
-except Exception:
-    settings = None
+# Ensure project root directory is in sys.path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+from config import settings
 
 
 def download_hf_model(

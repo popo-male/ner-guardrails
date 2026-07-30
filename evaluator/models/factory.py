@@ -2,6 +2,7 @@ from typing import ClassVar
 
 from config import ModelConfig
 from evaluator.models.base import BaseNERModel
+from evaluator.models.gliner import GlinerNERModel
 from evaluator.models.huggingface import HuggingFaceNERModel
 
 
@@ -10,6 +11,7 @@ class ModelFactory:
 
     _handlers: ClassVar[dict[str, type[BaseNERModel]]] = {
         "huggingface": HuggingFaceNERModel,
+        "gliner": GlinerNERModel,
     }
 
     @classmethod

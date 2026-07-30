@@ -35,7 +35,7 @@ evaluator:
       type: "huggingface"
       model_path: "models/ab-ai/pii_model"
       optional: true # true: logs a warning, skips it and continues, false: raises an error and stops the process
-      enabled: true # true: model is used in the evaluation, false: model is ignored
+      enabled: false # true: model is used in the evaluation, false: model is ignored
       categories:
         - "General"
         - "Finance"
@@ -43,7 +43,14 @@ evaluator:
       type: "huggingface"
       model_path: "models/Roblox/roblox-pii-classifier"
       optional: true
-      enabled: true
+      enabled: false
       categories:
         - "General"
+        - "IT"
+    - name: "nvidia/gliner-PII"
+      type: "gliner"
+      model_path: "models/nvidia/gliner-PII"
+      optional: true
+      enabled: true
+      categories:
         - "IT"
