@@ -47,15 +47,37 @@ def download_hf_model(
 
     path.mkdir(parents=True, exist_ok=True)
 
+    # Patterns to ignore non-essential files (training logs, ONNX binaries, cache folders, docs)
+    ignore_patterns = [
+        ".cache/*",
+        ".git*",
+        "runs/*",
+        "onnx/*",
+        "*.msgpack",
+        "*.h5",
+        "*.ot",
+        "*.pdf",
+        "*.png",
+        "*.jpg",
+    ]
+
     try:
         downloaded_path = snapshot_download(
             repo_id=repo_id,
             local_dir=str(path),
             token=token,
+            ignore_patterns=ignore_patterns,
             force_download=force,
             resume_download=True,
         )
-        print(f"✅ Successfully downloaded '{repo_id}' to '{downloaded_path}'\n")
+
+        # Remove any lingering .cache directory created inside the local folder
+        cache_dir = path / ".cache"
+        if cache_dir.exists() and cache_dir.is_dir():
+            import shutil
+            shutil.rmtree(cache_dir, ignore_errors=True)
+
+        print(f"✅ Successfully downloaded essential files for '{repo_id}' to '{downloaded_path}'\n")
         return downloaded_path
     except Exception as err:
         print(f"❌ Error downloading model '{repo_id}': {err}", file=sys.stderr)
