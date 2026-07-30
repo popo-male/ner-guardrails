@@ -1,0 +1,50 @@
+evaluator:
+  ensemble:
+    # longest_span: prefers long string matches over shorter ones
+    # highest_confidence: select the entity with the highest confidence score
+    # priority_order: respects the order of models listed in this file
+    # union_all: keeps all raw detections without deduplication (usually avoided)
+    strategy: "highest_confidence"
+  categories:
+    General:
+      - "Name"
+      - "Phone"
+      - "Email"
+      - "Address"
+      - "Age"
+      - "Username"
+      - "Password"
+      - "Driver ID"
+      - "License plate"
+      - "Vehicle Identification number (VIN)"
+    Finance:
+      - "CVV"
+      - "Credit/Debit card expiry"
+      - "Credit/Debit card number"
+      - "Personal identification number (PIN)"
+      - "International Bank Account Number"
+      - "SWIFT code"
+    IT:
+      - "IPv4 address"
+      - "Media access control (MAC) address"
+      - "Web address"
+      - "AWS access key"
+      - "AWS secret key"
+  models:
+    - name: "ab-ai/pii_model"
+      type: "huggingface"
+      model_path: "models/ab-ai/pii_model"
+      optional: true # true: logs a warning, skips it and continues, false: raises an error and stops the process
+      enabled: false # true: model is used in the evaluation, false: model is ignored
+      categories:
+        - "General"
+        - "Finance"
+    - name: "nvidia/gliner-PII"
+      type: "gliner"
+      model_path: null
+      optional: true
+      enabled: true
+      categories:
+        - "General"
+        - "Finance"
+        - "IT"
