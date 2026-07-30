@@ -1,5 +1,6 @@
 import os
 from enum import Enum
+from pathlib import Path
 
 import yaml
 from pydantic import BaseModel, Field, model_validator
@@ -19,7 +20,7 @@ class EnsembleStrategy(str, Enum):
     UNION_ALL = "union_all"
 
 
-# YAML configuration
+# YAML configuration models
 class EnsembleConfig(BaseModel):
     strategy: EnsembleStrategy = EnsembleStrategy.HIGHEST_CONFIDENCE
 
@@ -30,7 +31,8 @@ class ModelConfig(BaseModel):
     model_path: str | None = None
     optional: bool = True
     enabled: bool = True
-    categories: list[str]
+    # Supports both list of categories or dictionary of category mappings
+    categories: list[str] | dict[str, list[str]]
 
 
 class EvaluatorConfig(BaseModel):
@@ -57,18 +59,32 @@ class Settings(BaseSettings):
     )
 
     @model_validator(mode="after")
-    def load_yaml_config(self):
-        if not os.path.exists(self.config_path):
+    def load_yaml_config(self) -> "Settings":
+        config_file = Path(self.config_path)
+
+        # Resolve relative config paths if CWD does not contain config.yaml
+        if not config_file.is_absolute() and not config_file.exists():
+            base_dir = Path(__file__).resolve().parent
+
+            # 1. Check same directory as config.py
+            if (base_dir / self.config_path).exists():
+                config_file = base_dir / self.config_path
+            # 2. Check parent directory (if config.py is in src/ or tests/)
+            elif (base_dir.parent / self.config_path).exists():
+                config_file = base_dir.parent / self.config_path
+
+        if not config_file.exists():
             raise FileNotFoundError(
-                f"Configuration YAML file not found at path: '{self.config_path}'"
+                f"Configuration YAML file not found at path: '{self.config_path}' "
+                f"(resolved to '{config_file.resolve()}')"
             )
 
-        with open(self.config_path, "r", encoding="utf-8") as f:
+        with open(config_file, "r", encoding="utf-8") as f:
             yaml_data = yaml.safe_load(f)
 
         if not yaml_data or "evaluator" not in yaml_data:
             raise ValueError(
-                f"Invalid configuration file: missing root key 'evaluator' in {self.config_path}"
+                f"Invalid configuration file: missing root key 'evaluator' in {config_file}"
             )
 
         self.evaluator = EvaluatorConfig(**yaml_data["evaluator"])

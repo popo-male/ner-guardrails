@@ -3,8 +3,12 @@ import json
 import logging
 import sys
 import time
+import os
 from dataclasses import asdict
 
+# Ensure project root directory is in sys.path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+ 
 from config import settings
 from evaluator.models.evaluator import EvaluatorEngine
 

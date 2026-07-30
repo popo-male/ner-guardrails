@@ -39,6 +39,4 @@ transformers==5.14.1
 typer==0.27.0
 typing-extensions==4.16.0
 typing-inspection==0.4.2
-typing_extensions==4.16.0
-huggingface_hub
 grpcio
