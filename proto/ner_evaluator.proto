@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package ner.evaluator.v1;
+
+option go_package = "ner-evaluator/proto;ner_evaluatorv1";
+
+service NerEvaluator {
+  rpc Evaluate (EvaluateRequest) returns (EvaluateResponse);
+  
+  // Health check endpoint for gRPC health
+  rpc Check (HealthRequest) returns (HealthResponse);
+}
+
+message EvaluateRequest {
+  string text = 1;
+}
+
+message Entity {
+  string text = 1;
+  string label = 2;
+  float confidence = 3;
+}
+
+message EvaluateResponse {
+  repeated Entity entities = 1;
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  enum Status {
+    UNKNOWN = 0;
+    SERVING = 1;
+    NOT_SERVING = 2;
+  }
+  Status status = 1;
+}
