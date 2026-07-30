@@ -223,3 +223,4 @@ __marimo__/
 /tests/test_config_models.py
 /tests/test_evaluator.py
 /models
+config.yaml
