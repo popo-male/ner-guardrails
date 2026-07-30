@@ -54,3 +54,26 @@ evaluator:
       enabled: true
       categories:
         - "IT"
+    - name: "LiquidAI/LFM2.5-Encoder-350M-PII-Detector"
+      type: "huggingface"
+      model_path: "models/LiquidAI/LFM2.5-Encoder-350M-PII-Detector" 
+      optional: true
+      enabled: true
+      categories:
+        General:
+          - "Name: identity.person_name"
+          - "Phone: contact.phone"
+          - "Email: contact.email"
+          - "Address: contact.address"
+          - "Age: identity.date_of_birth" # Age isn't direct, but DOB is available
+          - "Username: online.username"
+          - "Password: credential.password"
+          - "Driver ID: identity.drivers_license"
+        Finance:
+          - "Credit/Debit card number: financial.credit_card"
+          - "International Bank Account Number: financial.iban"
+          - "SWIFT code: financial.swift_bic"
+        IT:
+          - "IPv4 address: contact.ip_address"
+          - "Media access control (MAC) address: device.mac_address"
+          - "Web address: online.url"

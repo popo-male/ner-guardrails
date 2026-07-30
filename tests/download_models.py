@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 """
 Script to download Hugging Face models into local repository directories.
-
+ 
 Usage:
     # 1. Download all enabled models configured in config.yaml:
     python download_models.py
-
+ 
     # 2. Download all models in config.yaml (including disabled ones):
     python download_models.py --all
-
+ 
     # 3. Download a specific model repo by ID:
     python download_models.py --model ab-ai/pii_model
-
+ 
     # 4. Download a specific model repo to a custom output directory:
     python download_models.py --model ab-ai/pii_model --output models/custom/pii_model
 """
-
+ 
 import argparse
 import os
 import sys
@@ -44,9 +44,9 @@ def download_hf_model(
     if token:
         print("   - HF Token      : [PROVIDED]")
     print("=" * 60)
-
+ 
     path.mkdir(parents=True, exist_ok=True)
-
+ 
     # Patterns to ignore non-essential files (training logs, ONNX binaries, cache folders, docs)
     ignore_patterns = [
         ".cache/*",
@@ -60,7 +60,7 @@ def download_hf_model(
         "*.png",
         "*.jpg",
     ]
-
+ 
     try:
         downloaded_path = snapshot_download(
             repo_id=repo_id,
@@ -70,20 +70,20 @@ def download_hf_model(
             force_download=force,
             resume_download=True,
         )
-
+ 
         # Remove any lingering .cache directory created inside the local folder
         cache_dir = path / ".cache"
         if cache_dir.exists() and cache_dir.is_dir():
             import shutil
             shutil.rmtree(cache_dir, ignore_errors=True)
-
+ 
         print(f"✅ Successfully downloaded essential files for '{repo_id}' to '{downloaded_path}'\n")
         return downloaded_path
     except Exception as err:
         print(f"❌ Error downloading model '{repo_id}': {err}", file=sys.stderr)
         raise err
-
-
+ 
+ 
 def main():
     parser = argparse.ArgumentParser(
         description="Download Hugging Face models to local repository directory."
@@ -117,23 +117,23 @@ def main():
         action="store_true",
         help="Force re-downloading files even if they already exist locally.",
     )
-
+ 
     args = parser.parse_args()
-
+ 
     # Determine HF Token (CLI arg > config settings > env var)
     hf_token = args.token
     if not hf_token and settings:
         hf_token = settings.hf_token
     if not hf_token:
         hf_token = os.getenv("HF_TOKEN")
-
+ 
     if args.model:
         # Single model download specified via command line
         repo_id = args.model
         output_dir = args.output
         if not output_dir:
             output_dir = os.path.join("models", repo_id)
-
+ 
         try:
             download_hf_model(repo_id, output_dir, token=hf_token, force=args.force)
         except Exception:
@@ -146,20 +146,20 @@ def main():
                 file=sys.stderr,
             )
             sys.exit(1)
-
+ 
         models_to_download = settings.evaluator.models
         if not args.all:
             models_to_download = [m for m in models_to_download if m.enabled]
-
+ 
         if not models_to_download:
             print("⚠️ No enabled models found in config.yaml to download.")
             return
-
+ 
         print(f"📋 Found {len(models_to_download)} model(s) in config.yaml:")
         for m in models_to_download:
             target = m.model_path if m.model_path else os.path.join("models", m.name)
             print(f"   - {m.name} -> {target}")
-
+ 
         failed = []
         for m in models_to_download:
             target = m.model_path if m.model_path else os.path.join("models", m.name)
@@ -167,7 +167,7 @@ def main():
                 download_hf_model(m.name, target, token=hf_token, force=args.force)
             except Exception as e:
                 failed.append((m.name, str(e)))
-
+ 
         if failed:
             print("\n❌ Summary of failed downloads:")
             for repo, err in failed:
@@ -175,7 +175,7 @@ def main():
             sys.exit(1)
         else:
             print("🎉 All configured models downloaded successfully!")
-
-
+ 
+ 
 if __name__ == "__main__":
     main()
