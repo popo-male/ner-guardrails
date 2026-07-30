@@ -220,6 +220,6 @@ __marimo__/
 .streamlit/secrets.toml
 
 #custom
-test_config_models.py
-test_evaluator.py
+/tests/test_config_models.py
+/tests/test_evaluator.py
 /models
