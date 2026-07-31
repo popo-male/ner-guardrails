@@ -1,4 +1,3 @@
-import os
 from enum import Enum
 from pathlib import Path
 
@@ -31,6 +30,9 @@ class ModelConfig(BaseModel):
     model_path: str | None = None
     optional: bool = True
     enabled: bool = True
+    # ONNX specific settings
+    load_onnx_model: bool = False
+    onnx_model_file: str | None = None
     # Supports both list of categories or dictionary of category mappings
     categories: list[str] | dict[str, list[str]]
 

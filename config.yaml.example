@@ -39,12 +39,31 @@ evaluator:
       categories:
         - "General"
         - "Finance"
-    - name: "nvidia/gliner-PII"
+    - name: "Sovraine/gliner-pii-onnx"
       type: "gliner"
       model_path: null
+      load_onnx_model: true
+      onnx_model_file: "onnx/model_int8.onnx"
       optional: true
       enabled: true
       categories:
         - "General"
         - "Finance"
+        - "IT"
+    - name: "nvidia/gliner-PII"
+      type: "gliner"
+      model_path: "models/nvidia/gliner-PII"
+      optional: true
+      enabled: false
+      categories:
+        - "General"
+        - "Finance"
+        - "IT"
+    - name: "LiquidAI/LFM2.5-Encoder-350M-PII-Detector"
+      type: "huggingface"
+      model_path: "models/LiquidAI/LFM2.5-Encoder-350M-PII-Detector"
+      optional: true
+      enabled: false
+      categories:
+        - "General"
         - "IT"

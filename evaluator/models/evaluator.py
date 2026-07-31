@@ -1,7 +1,7 @@
 import asyncio
 import logging
 
-from config import settings
+from evaluator.config import settings
 from evaluator.models.base import BaseNERModel, Entity
 from evaluator.models.factory import ModelFactory
 
@@ -62,3 +62,17 @@ class EvaluatorEngine:
                 final_entities[key] = entity
 
         return list(final_entities.values())
+
+    async def warmup(self):
+        """Passes a dummy request to warm up runtime engines & memory allocation."""
+        if not self.models:
+            logger.warning("No models loaded to warm up.")
+            return
+
+        dummy_text = "John Doe at john.doe@example.com with password Secret123."
+
+        try:
+            await self.evaluate(dummy_text)
+            logger.info("Warmup completed.")
+        except Exception as e:
+            logger.error(f"Warmup failed: {e}")

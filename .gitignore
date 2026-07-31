@@ -222,5 +222,7 @@ __marimo__/
 #custom
 /tests/test_config_models.py
 /tests/test_evaluator.py
+/tests/check_model_sizes.py
 /models
 config.yaml
+.vscode/

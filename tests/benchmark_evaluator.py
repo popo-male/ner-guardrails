@@ -4,13 +4,12 @@ import logging
 import os
 import sys
 import time
-import os
 from dataclasses import asdict
 
 # Ensure project root directory is in sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from config import settings
+from evaluator.config import settings
 from evaluator.models.evaluator import EvaluatorEngine
 
 # Configure logging
@@ -56,7 +55,9 @@ async def run_benchmark(text: str):
     engine.initialize()
     t_init_end = time.perf_counter()
     init_latency_ms = (t_init_end - t_init_start) * 1000
-    print(f"✅ Engine Initialized in {init_latency_ms:.2f} ms ({len(engine.models)} model(s) loaded)\n")
+    print(
+        f"✅ Engine Initialized in {init_latency_ms:.2f} ms ({len(engine.models)} model(s) loaded)\n"
+    )
 
     if not engine.models:
         print("⚠️  No models loaded from config.yaml! Aborting benchmark.")
@@ -105,10 +106,14 @@ async def run_benchmark(text: str):
 
     print("📊 PER-MODEL LATENCY & RAW OUTPUT REPORT:")
     print("=" * 85)
-    print(f"{'Model Name':<35} | {'Model Type':<15} | {'Latency (ms)':<15} | {'Entities Found':<15}")
+    print(
+        f"{'Model Name':<35} | {'Model Type':<15} | {'Latency (ms)':<15} | {'Entities Found':<15}"
+    )
     print("-" * 85)
     for r in per_model_reports:
-        print(f"{r['model_name']:<35} | {r['model_type']:<15} | {r['latency_ms']:<15.2f} | {r['entity_count']:<15}")
+        print(
+            f"{r['model_name']:<35} | {r['model_type']:<15} | {r['latency_ms']:<15.2f} | {r['entity_count']:<15}"
+        )
     print("-" * 85 + "\n")
 
     # 4. Print Original Raw Predictions per Model
@@ -119,13 +124,15 @@ async def run_benchmark(text: str):
         print(f"⏱️ Latency: {r['latency_ms']:.2f} ms ({r['latency_sec']:.3f} s)")
         print(f"🔢 Raw Entity Count: {r['entity_count']}")
         print("🔍 Original Raw Outputs:")
-        formatted_raw = [asdict(e) for e in r['entities']]
+        formatted_raw = [asdict(e) for e in r["entities"]]
         print(json.dumps(formatted_raw, indent=2))
         print("-" * 85)
 
     print("\n⚡ TOTAL ASYNCIO EXECUTION LATENCY SUMMARY:")
     print("=" * 85)
-    print(f"  • Total Parallel AsyncIO Tasks Latency : {total_async_latency_ms:.2f} ms ({total_async_latency_ms / 1000.0:.3f} s)")
+    print(
+        f"  • Total Parallel AsyncIO Tasks Latency : {total_async_latency_ms:.2f} ms ({total_async_latency_ms / 1000.0:.3f} s)"
+    )
     print(f"  • Total Raw Entities Detected          : {len(all_raw_entities)}")
     print(f"  • Deduplicated Final Entities Count     : {len(deduplicated_entities)}")
     print("=" * 85 + "\n")
@@ -144,7 +151,9 @@ if __name__ == "__main__":
                     input_text = f.read()
                 print(f"📖 Loaded long paragraph from file: '{filepath}'")
             except Exception as err:
-                print(f"⚠️ Could not read file '{filepath}': {err}. Using default long text.")
+                print(
+                    f"⚠️ Could not read file '{filepath}': {err}. Using default long text."
+                )
         else:
             input_text = " ".join(sys.argv[1:])
 

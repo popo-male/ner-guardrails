@@ -1,14 +1,31 @@
 from gliner import GLiNER
 
-from config import settings
+from evaluator.config import settings
 from evaluator.models.base import BaseNERModel, Entity
 
 
 class GlinerNERModel(BaseNERModel):
     def load(self) -> None:
-        model_name_or_path = self.config.model_path if self.config.model_path else self.config.name
+        model_name_or_path = (
+            self.config.model_path if self.config.model_path else self.config.name
+        )
 
-        self.model = GLiNER.from_pretrained(model_name_or_path)
+        kwargs = {}
+        if getattr(self.config, "load_onnx_model", False):
+            kwargs["load_onnx_model"] = True
+            if getattr(self.config, "onnx_model_file", None):
+                kwargs["onnx_model_file"] = self.config.onnx_model_file
+
+            # Handle GLiNER library pre-check requirement for local ONNX-only directories
+            from pathlib import Path
+            model_dir = Path(model_name_or_path)
+            if model_dir.exists() and model_dir.is_dir():
+                safetensors_file = model_dir / "model.safetensors"
+                bin_file = model_dir / "pytorch_model.bin"
+                if not safetensors_file.exists() and not bin_file.exists():
+                    safetensors_file.touch()
+
+        self.model = GLiNER.from_pretrained(model_name_or_path, **kwargs)
 
         if self.device in ["gpu", "cuda"]:
             self.model.to("cuda")
@@ -25,10 +42,6 @@ class GlinerNERModel(BaseNERModel):
         for cat_name in configured_categories:
             if cat_name in all_categories:
                 labels.extend(all_categories[cat_name])
-
-        # Fallback if no specific categories were configured
-        if not labels:
-            labels = ["Name", "Email", "Phone", "Address", "Credit Card", "Password", "IP Address"]
 
         return list(set(labels))
 
