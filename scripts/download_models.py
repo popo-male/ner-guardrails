@@ -21,6 +21,9 @@ import os
 import sys
 from pathlib import Path
 
+# Ensure project root directory is in sys.path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
 from huggingface_hub import snapshot_download
 
 from evaluator.config import settings
@@ -73,6 +76,13 @@ def download_hf_model(
             import shutil
 
             shutil.rmtree(cache_dir, ignore_errors=True)
+
+        # Ensure local ONNX compatibility by creating a dummy weight anchor file if needed
+        safetensors_file = path / "model.safetensors"
+        bin_file = path / "pytorch_model.bin"
+        if not safetensors_file.exists() and not bin_file.exists():
+            safetensors_file.touch()
+            print("   - Created dummy 'model.safetensors' for local ONNX compatibility.")
 
         print(
             f"✅ Successfully downloaded essential files for '{repo_id}' to '{downloaded_path}'\n"

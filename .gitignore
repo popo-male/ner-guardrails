@@ -220,9 +220,8 @@ __marimo__/
 .streamlit/secrets.toml
 
 #custom
-/tests/test_config_models.py
-/tests/test_evaluator.py
-/tests/check_model_sizes.py
+/scripts/test_config_models.py
+/scripts/test_evaluator.py
 /models
 config.yaml
 .vscode/

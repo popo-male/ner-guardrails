@@ -1,7 +1,7 @@
 
 from transformers import pipeline
 
-from config import settings
+from evaluator.config import settings
 from evaluator.models.base import BaseNERModel, Entity
 
 

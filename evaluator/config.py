@@ -31,7 +31,7 @@ class ModelConfig(BaseModel):
     optional: bool = True
     enabled: bool = True
     # ONNX specific settings
-    load_onnx_model: bool = False
+    onnx_model: bool = False
     onnx_model_file: str | None = None
     # Supports both list of categories or dictionary of category mappings
     categories: list[str] | dict[str, list[str]]
