@@ -1,18 +1,13 @@
-import asyncio
 import logging
-import sys
 
 import grpc
-from models.evaluator import EvaluatorEngine
+from grpc_health.v1 import health, health_pb2, health_pb2_grpc
+from grpc_reflection.v1alpha import reflection
 
 from evaluator.config import settings
+from evaluator.models.evaluator import EvaluatorEngine
 from proto import ner_evaluator_pb2, ner_evaluator_pb2_grpc
 
-# Configure logging
-logging.basicConfig(
-    level=getattr(logging, settings.log_level.upper(), logging.INFO),
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-)
 logger = logging.getLogger("gRPCServer")
 
 
@@ -36,8 +31,17 @@ class NerEvaluatorServicer(ner_evaluator_pb2_grpc.NerEvaluatorServicer):
 
         return ner_evaluator_pb2.EvaluateResponse(entities=pb_entities)
 
+    async def Check(self, request, context):
+        is_healthy = self.engine.is_healthy()
+        status = (
+            ner_evaluator_pb2.HealthResponse.SERVING
+            if is_healthy
+            else ner_evaluator_pb2.HealthResponse.NOT_SERVING
+        )
+        return ner_evaluator_pb2.HealthResponse(status=status)
 
-async def serve():
+
+async def start_server():
     engine = EvaluatorEngine()
     logger.info("Initializing models...")
     engine.initialize()
@@ -56,6 +60,24 @@ async def serve():
         NerEvaluatorServicer(engine), server
     )
 
+    # register health check service
+    health_servicer = health.HealthServicer()
+    health_pb2_grpc.add_HealthServicer_to_server(health_servicer, server)
+
+    health_servicer.set("", health_pb2.HealthCheckResponse.SERVING)
+    health_servicer.set(
+        ner_evaluator_pb2.DESCRIPTOR.services_by_name["NerEvaluator"].full_name,
+        health_pb2.HealthCheckResponse.SERVING,
+    )
+
+    # enable reflection service
+    SERVICE_NAMES = (
+        ner_evaluator_pb2.DESCRIPTOR.services_by_name["NerEvaluator"].full_name,
+        health.SERVICE_NAME,
+        reflection.SERVICE_NAME,
+    )
+    reflection.enable_server_reflection(SERVICE_NAMES, server)
+
     port = f"[::]:{settings.grpc_port}"
     server.add_insecure_port(port)
 
@@ -64,11 +86,3 @@ async def serve():
 
     # keep server running
     await server.wait_for_termination()
-
-
-if __name__ == "__main__":
-    try:
-        asyncio.run(serve())
-    except KeyboardInterrupt:
-        logger.info("Received termination signal, shutting down server")
-        sys.exit(0)

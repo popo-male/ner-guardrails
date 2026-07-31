@@ -8,6 +8,8 @@ dependencies = [
     "annotated-types==0.8.0",
     "gliner>=0.2.24",
     "grpcio>=1.83.0",
+    "grpcio-health-checking>=1.83.0",
+    "grpcio-reflection>=1.83.0",
     "grpcio-tools>=1.83.0",
     "huggingface-hub>=1.25.1",
     "pydantic==2.13.4",

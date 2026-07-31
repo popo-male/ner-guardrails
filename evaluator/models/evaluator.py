@@ -76,3 +76,9 @@ class EvaluatorEngine:
             logger.info("Warmup completed.")
         except Exception as e:
             logger.error(f"Warmup failed: {e}")
+
+    def is_healthy(self) -> bool:
+        """Returns True if the engine has at least one active model loaded."""
+        if not self.models:
+            return False
+        return any(model.is_loaded for model in self.models)
