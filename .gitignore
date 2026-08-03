@@ -228,3 +228,4 @@ config.yaml
 /scripts/benchmark_llm.py
 /logs
 logs/
+*.pid
