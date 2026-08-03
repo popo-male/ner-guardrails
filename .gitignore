@@ -225,3 +225,4 @@ __marimo__/
 /models
 config.yaml
 .vscode/
+/scripts/benchmark_llm.py

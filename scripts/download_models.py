@@ -37,13 +37,7 @@ def download_hf_model(
 ) -> str:
     """Downloads a Hugging Face model repository to a local directory using snapshot_download."""
     path = Path(local_dir)
-    print("\n" + "=" * 60)
-    print("📥 Downloading Hugging Face model:")
-    print(f"   - Repository ID : {repo_id}")
-    print(f"   - Target Directory: {path.resolve()}")
-    if token:
-        print("   - HF Token      : [PROVIDED]")
-    print("=" * 60)
+    print(f"Downloading model: {repo_id}")
 
     path.mkdir(parents=True, exist_ok=True)
 
@@ -82,14 +76,11 @@ def download_hf_model(
         bin_file = path / "pytorch_model.bin"
         if not safetensors_file.exists() and not bin_file.exists():
             safetensors_file.touch()
-            print("   - Created dummy 'model.safetensors' for local ONNX compatibility.")
 
-        print(
-            f"✅ Successfully downloaded essential files for '{repo_id}' to '{downloaded_path}'\n"
-        )
+        print(f"Successfully downloaded model '{repo_id}' -> Output: {downloaded_path}")
         return downloaded_path
     except Exception as err:
-        print(f"❌ Error downloading model '{repo_id}': {err}", file=sys.stderr)
+        print(f"Error downloading model '{repo_id}': {err}", file=sys.stderr)
         raise err
 
 
@@ -151,7 +142,7 @@ def main():
         # Download models defined in config.yaml
         if not settings or not settings.evaluator or not settings.evaluator.models:
             print(
-                "❌ Error: No models configured in config.yaml and no --model argument specified.",
+                "Error: No models configured in config.yaml and no --model argument specified.",
                 file=sys.stderr,
             )
             sys.exit(1)
@@ -161,13 +152,8 @@ def main():
             models_to_download = [m for m in models_to_download if m.enabled]
 
         if not models_to_download:
-            print("⚠️ No enabled models found in config.yaml to download.")
+            print("No enabled models found in config.yaml to download.")
             return
-
-        print(f"📋 Found {len(models_to_download)} model(s) in config.yaml:")
-        for m in models_to_download:
-            target = m.model_path if m.model_path else os.path.join("models", m.name)
-            print(f"   - {m.name} -> {target}")
 
         failed = []
         for m in models_to_download:
@@ -178,13 +164,12 @@ def main():
                 failed.append((m.name, str(e)))
 
         if failed:
-            print("\n❌ Summary of failed downloads:")
+            print("\nSummary of failed downloads:")
             for repo, err in failed:
                 print(f"   - {repo}: {err}")
             sys.exit(1)
-        else:
-            print("🎉 All configured models downloaded successfully!")
 
 
 if __name__ == "__main__":
     main()
+
