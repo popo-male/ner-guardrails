@@ -2,14 +2,10 @@ import asyncio
 import logging
 import sys
 
-from evaluator.config import settings
+from evaluator.logger import configure_logging
 from evaluator.server import start_server
 
-# Configure root logger
-logging.basicConfig(
-    level=getattr(logging, settings.log_level.upper(), logging.INFO),
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-)
+configure_logging()
 logger = logging.getLogger("Main")
 
 

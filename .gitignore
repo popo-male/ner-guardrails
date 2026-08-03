@@ -226,3 +226,5 @@ __marimo__/
 config.yaml
 .vscode/
 /scripts/benchmark_llm.py
+/logs
+logs/

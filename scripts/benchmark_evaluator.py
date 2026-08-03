@@ -10,13 +10,11 @@ from dataclasses import asdict
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from evaluator.config import settings
+from evaluator.logger import configure_logging
 from evaluator.models.evaluator import EvaluatorEngine
 
 # Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-)
+configure_logging(log_name="benchmark.log")
 logger = logging.getLogger("evaluator_benchmark")
 
 

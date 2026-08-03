@@ -47,6 +47,8 @@ class Settings(BaseSettings):
     grpc_port: int = Field(default=50051, validation_alias="GRPC_PORT")
     max_workers: int = Field(default=10, validation_alias="MAX_WORKERS")
     log_level: str = Field(default="INFO", validation_alias="LOG_LEVEL")
+    log_dir: str = Field(default="logs", validation_alias="LOG_DIR")
+    log_file: str = Field(default="app.log", validation_alias="LOG_FILE")
     device: Device = Field(default=Device.CPU, validation_alias="DEVICE")
     global_timeout_ms: int = Field(default=500, validation_alias="GLOBAL_TIMEOUT_MS")
     config_path: str = Field(default="config.yaml", validation_alias="CONFIG_PATH")

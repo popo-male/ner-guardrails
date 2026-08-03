@@ -1,4 +1,5 @@
 import logging
+import time
 
 import grpc
 from grpc_health.v1 import health, health_pb2, health_pb2_grpc
@@ -17,10 +18,19 @@ class NerEvaluatorServicer(ner_evaluator_pb2_grpc.NerEvaluatorServicer):
 
     async def Evaluate(self, request, context):
         text = request.text
+        text_len = len(text) if text else 0
+        logger.info(f"Received Evaluate request (text length: {text_len} chars)")
+
         if not text:
             return ner_evaluator_pb2.EvaluateResponse(entities=[])
 
+        start_time = time.perf_counter()
         entities = await self.engine.evaluate(text)
+        duration_ms = (time.perf_counter() - start_time) * 1000
+
+        logger.info(
+            f"Evaluate request processed in {duration_ms:.2f} ms: found {len(entities)} entity/entities"
+        )
 
         pb_entities = [
             ner_evaluator_pb2.Entity(
@@ -38,6 +48,7 @@ class NerEvaluatorServicer(ner_evaluator_pb2_grpc.NerEvaluatorServicer):
             if is_healthy
             else ner_evaluator_pb2.HealthResponse.NOT_SERVING
         )
+        logger.debug(f"Health Check request processed: status={status}")
         return ner_evaluator_pb2.HealthResponse(status=status)
 
 
