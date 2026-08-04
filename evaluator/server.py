@@ -18,14 +18,16 @@ class NerEvaluatorServicer(ner_evaluator_pb2_grpc.NerEvaluatorServicer):
 
     async def Evaluate(self, request, context):
         text = request.text
+        labels = list(request.labels) if request.labels else None
         text_len = len(text) if text else 0
-        logger.info(f"Received Evaluate request (text length: {text_len} chars)")
+        labels_info = f"with {len(labels)} custom label(s)" if labels else "using default config labels"
+        logger.info(f"Received Evaluate request (text length: {text_len} chars, {labels_info})")
 
         if not text:
             return ner_evaluator_pb2.EvaluateResponse(entities=[])
 
         start_time = time.perf_counter()
-        entities = await self.engine.evaluate(text)
+        entities = await self.engine.evaluate(text, labels=labels)
         duration_ms = (time.perf_counter() - start_time) * 1000
 
         logger.info(

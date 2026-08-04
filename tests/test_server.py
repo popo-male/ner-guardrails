@@ -41,3 +41,26 @@ async def test_server_reflection():
             assert "ner.evaluator.v1.NerEvaluator" in services
     finally:
         await server.stop(grace=None)
+
+
+@pytest.mark.asyncio
+async def test_server_evaluate_with_labels():
+    from unittest.mock import AsyncMock, MagicMock
+    from evaluator.server import NerEvaluatorServicer
+
+    mock_engine = MagicMock()
+    mock_engine.evaluate = AsyncMock(return_value=[])
+
+    servicer = NerEvaluatorServicer(mock_engine)
+
+    request = ner_evaluator_pb2.EvaluateRequest(
+        text="Sample text",
+        labels=["CustomLabelA", "CustomLabelB"]
+    )
+    context = MagicMock()
+
+    response = await servicer.Evaluate(request, context)
+
+    assert isinstance(response, ner_evaluator_pb2.EvaluateResponse)
+    mock_engine.evaluate.assert_called_once_with("Sample text", labels=["CustomLabelA", "CustomLabelB"])
+

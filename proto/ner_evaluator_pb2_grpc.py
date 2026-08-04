@@ -3,7 +3,7 @@
 import grpc
 import warnings
 
-import proto.ner_evaluator_pb2 as ner__evaluator__pb2
+from proto import ner_evaluator_pb2 as proto_dot_ner__evaluator__pb2
 
 GRPC_GENERATED_VERSION = '1.83.0'
 GRPC_VERSION = grpc.__version__
@@ -18,7 +18,7 @@ except ImportError:
 if _version_not_supported:
     raise RuntimeError(
         f'The grpc package installed is at version {GRPC_VERSION},'
-        + ' but the generated code in ner_evaluator_pb2_grpc.py depends on'
+        + ' but the generated code in proto/ner_evaluator_pb2_grpc.py depends on'
         + f' grpcio>={GRPC_GENERATED_VERSION}.'
         + f' Please upgrade your grpc module to grpcio>={GRPC_GENERATED_VERSION}'
         + f' or downgrade your generated code using grpcio-tools<={GRPC_VERSION}.'
@@ -36,13 +36,13 @@ class NerEvaluatorStub:
         """
         self.Evaluate = channel.unary_unary(
                 '/ner.evaluator.v1.NerEvaluator/Evaluate',
-                request_serializer=ner__evaluator__pb2.EvaluateRequest.SerializeToString,
-                response_deserializer=ner__evaluator__pb2.EvaluateResponse.FromString,
+                request_serializer=proto_dot_ner__evaluator__pb2.EvaluateRequest.SerializeToString,
+                response_deserializer=proto_dot_ner__evaluator__pb2.EvaluateResponse.FromString,
                 _registered_method=True)
         self.Check = channel.unary_unary(
                 '/ner.evaluator.v1.NerEvaluator/Check',
-                request_serializer=ner__evaluator__pb2.HealthRequest.SerializeToString,
-                response_deserializer=ner__evaluator__pb2.HealthResponse.FromString,
+                request_serializer=proto_dot_ner__evaluator__pb2.HealthRequest.SerializeToString,
+                response_deserializer=proto_dot_ner__evaluator__pb2.HealthResponse.FromString,
                 _registered_method=True)
 
 
@@ -67,13 +67,13 @@ def add_NerEvaluatorServicer_to_server(servicer, server):
     rpc_method_handlers = {
             'Evaluate': grpc.unary_unary_rpc_method_handler(
                     servicer.Evaluate,
-                    request_deserializer=ner__evaluator__pb2.EvaluateRequest.FromString,
-                    response_serializer=ner__evaluator__pb2.EvaluateResponse.SerializeToString,
+                    request_deserializer=proto_dot_ner__evaluator__pb2.EvaluateRequest.FromString,
+                    response_serializer=proto_dot_ner__evaluator__pb2.EvaluateResponse.SerializeToString,
             ),
             'Check': grpc.unary_unary_rpc_method_handler(
                     servicer.Check,
-                    request_deserializer=ner__evaluator__pb2.HealthRequest.FromString,
-                    response_serializer=ner__evaluator__pb2.HealthResponse.SerializeToString,
+                    request_deserializer=proto_dot_ner__evaluator__pb2.HealthRequest.FromString,
+                    response_serializer=proto_dot_ner__evaluator__pb2.HealthResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -101,8 +101,8 @@ class NerEvaluator:
             request,
             target,
             '/ner.evaluator.v1.NerEvaluator/Evaluate',
-            ner__evaluator__pb2.EvaluateRequest.SerializeToString,
-            ner__evaluator__pb2.EvaluateResponse.FromString,
+            proto_dot_ner__evaluator__pb2.EvaluateRequest.SerializeToString,
+            proto_dot_ner__evaluator__pb2.EvaluateResponse.FromString,
             options,
             channel_credentials,
             insecure,
@@ -128,8 +128,8 @@ class NerEvaluator:
             request,
             target,
             '/ner.evaluator.v1.NerEvaluator/Check',
-            ner__evaluator__pb2.HealthRequest.SerializeToString,
-            ner__evaluator__pb2.HealthResponse.FromString,
+            proto_dot_ner__evaluator__pb2.HealthRequest.SerializeToString,
+            proto_dot_ner__evaluator__pb2.HealthResponse.FromString,
             options,
             channel_credentials,
             insecure,

@@ -20,7 +20,7 @@ class HuggingFaceNERModel(BaseNERModel):
         )
         self.is_loaded = True
 
-    def predict(self, text: str) -> list[Entity]:
+    def predict(self, text: str, labels: list[str] | None = None) -> list[Entity]:
         raw_results = self.nlp(text)
 
         entities: list[Entity] = []

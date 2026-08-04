@@ -23,6 +23,6 @@ class BaseNERModel(ABC):
         pass
 
     @abstractmethod
-    def predict(self, text: str) -> list[Entity]:
+    def predict(self, text: str, labels: list[str] | None = None) -> list[Entity]:
         """Run inference on input text and return standardized entities."""
         pass

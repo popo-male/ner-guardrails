@@ -13,6 +13,7 @@ service NerEvaluator {
 
 message EvaluateRequest {
   string text = 1;
+  repeated string labels = 2;
 }
 
 message Entity {

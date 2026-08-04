@@ -34,8 +34,9 @@ class GlinerNERModel(BaseNERModel):
         self.labels = self._get_target_labels()
         self.is_loaded = True
 
-    def predict(self, text: str) -> list[Entity]:
-        raw_results = self.model.predict_entities(text, self.labels)
+    def predict(self, text: str, labels: list[str] | None = None) -> list[Entity]:
+        target_labels = list(dict.fromkeys(labels)) if labels else self.labels
+        raw_results = self.model.predict_entities(text, target_labels)
 
         entities: list[Entity] = []
         for res in raw_results:

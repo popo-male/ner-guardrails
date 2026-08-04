@@ -9,7 +9,8 @@ class MockNERModel(BaseNERModel):
     def load(self) -> None:
         self.is_loaded = True
 
-    def predict(self, text: str) -> list[Entity]:
+    def predict(self, text: str, labels: list[str] | None = None) -> list[Entity]:
+        self.last_labels = labels
         results = []
         if "John" in text:
             results.append(Entity(text="John", label="Name", confidence=0.90))
@@ -22,7 +23,8 @@ class SecondaryMockNERModel(BaseNERModel):
     def load(self) -> None:
         self.is_loaded = True
 
-    def predict(self, text: str) -> list[Entity]:
+    def predict(self, text: str, labels: list[str] | None = None) -> list[Entity]:
+        self.last_labels = labels
         results = []
         if "John" in text:
             results.append(Entity(text="John", label="Name", confidence=0.99))
@@ -47,6 +49,20 @@ async def test_evaluator_engine_evaluate():
     # Verify highest confidence entity for 'John' (0.99 from m2) was retained
     john_entity = next(e for e in results if e.text == "John")
     assert john_entity.confidence == 0.99
+
+
+@pytest.mark.asyncio
+async def test_evaluator_engine_custom_labels():
+    engine = EvaluatorEngine()
+
+    m1 = MockNERModel(ModelConfig(name="m1", categories=["General"]), "cpu")
+    m1.load()
+    engine.models = [m1]
+
+    custom_labels = ["CustomLabel1", "CustomLabel2"]
+    await engine.evaluate("Hello John", labels=custom_labels)
+
+    assert m1.last_labels == custom_labels
 
 
 @pytest.mark.asyncio

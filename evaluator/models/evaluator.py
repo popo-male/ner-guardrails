@@ -28,11 +28,11 @@ class EvaluatorEngine:
                 if not model_cfg.optional:
                     raise e
 
-    async def evaluate(self, text: str) -> list[Entity]:
+    async def evaluate(self, text: str, labels: list[str] | None = None) -> list[Entity]:
         if not self.models:
             return []
 
-        tasks = [asyncio.to_thread(model.predict, text) for model in self.models]
+        tasks = [asyncio.to_thread(model.predict, text, labels) for model in self.models]
 
         results = await asyncio.gather(*tasks, return_exceptions=True)
 
